@@ -1,3 +1,4 @@
+// Player.jsx
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import './Player.css';
@@ -13,21 +14,32 @@ const Player = () => {
     method: 'GET',
     headers: {
       accept: 'application/json',
-      Authorization: `Bearer ${process.env.REACT_APP_TMDB_KEY}`
+      Authorization: 'Bearer <your-token-here>'
     }
   };
 
-  useEffect(() => {
-    fetch(`https://api.themoviedb.org/3/movie/${id}/videos?language=en-US`, options)
-      .then(res => res.json())
-      .then(res => {
-        if (res.results && res.results.length > 0) {
-          setApiData(res.results[0]);
-        }
-      })
-      .catch(err => console.error(err))
-      .finally(() => setLoading(false));
-  }, [id]);
+  // Player.jsx
+useEffect(() => {
+  fetch(`https://api.themoviedb.org/3/movie/${id}/videos?language=en-US`, options)
+    .then(res => res.json())
+    .then(res => {
+      // Try to find YouTube trailer first
+      let trailer = res.results.find(
+        video => video.type === "Trailer" && video.site === "YouTube"
+      );
+      // Fallback: first YouTube video
+      if (!trailer) {
+        trailer = res.results.find(video => video.site === "YouTube");
+      }
+      // Fallback: first video of any site
+      if (!trailer) {
+        trailer = res.results[0];
+      }
+      setApiData(trailer || null);
+    })
+    .catch(err => console.error(err))
+    .finally(() => setLoading(false));
+}, [id]);
 
   return (
     <div className="player">
